@@ -6,11 +6,10 @@ import org.skypro.skyshop.product.DiscountedProduct;
 import org.skypro.skyshop.product.FixPriceProduct;
 import org.skypro.skyshop.product.Product;
 import org.skypro.skyshop.product.SimpleProduct;
-import org.skypro.skyshop.search.BestResultNotFound;
 import org.skypro.skyshop.search.SearchEngine;
 import org.skypro.skyshop.search.Searchable;
 
-import java.util.Arrays;
+import java.util.List;
 
 public class App {
     public static void main(String[] args) {
@@ -45,7 +44,7 @@ public class App {
         System.out.println("Есть ли в корзине 'Молоко'? - " + basket.containsProduct("Молоко"));
         System.out.println();
 
-        SearchEngine searchEngine = new SearchEngine(10);
+        SearchEngine searchEngine = new SearchEngine();
         searchEngine.add(apple);
         searchEngine.add(bread);
         searchEngine.add(milk);
@@ -62,84 +61,52 @@ public class App {
         searchEngine.add(cheeseArticle);
 
         System.out.println("Поиск по слову 'Молоко':");
-        Searchable[] results = searchEngine.search("Молоко");
-        System.out.println(Arrays.toString(results));
+        List<Searchable> results = searchEngine.search("Молоко");
+        for (Searchable searchable : results) {
+            System.out.println(searchable);
+        }
         System.out.println();
 
         System.out.println("Поиск по слову 'чай':");
-        Searchable[] teaResults = searchEngine.search("чай");
-        System.out.println(Arrays.toString(teaResults));
+        List<Searchable> teaResults = searchEngine.search("чай");
+        for (Searchable searchable : teaResults) {
+            System.out.println(searchable);
+        }
         System.out.println();
 
         System.out.println("Поиск по слову 'Сыр':");
-        Searchable[] cheeseResults = searchEngine.search("Сыр");
-        System.out.println(Arrays.toString(cheeseResults));
+        List<Searchable> cheeseResults = searchEngine.search("Сыр");
+        for (Searchable searchable : cheeseResults) {
+            System.out.println(searchable);
+        }
         System.out.println();
 
         System.out.println("Поиск по слову 'Пельмени' (нет совпадений):");
-        Searchable[] noResults = searchEngine.search("Пельмени");
-        System.out.println(Arrays.toString(noResults));
+        List<Searchable> noResults = searchEngine.search("Пельмени");
+        for (Searchable searchable : noResults) {
+            System.out.println(searchable);
+        }
         System.out.println();
 
-        System.out.println("Демонстрация проверок данных:");
+        System.out.println("Демонстрация удаления продуктов из корзины:");
 
-        try {
-            Product invalidName = new SimpleProduct("", 100);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
+        basket.addProduct(apple);
+        basket.addProduct(milk);
+        basket.addProduct(milk);
+        List<Product> removedProducts = basket.removeProductsByName("Молоко");
+
+        System.out.println("Удаленные продукты: " + removedProducts);
+
+        basket.printBasket();
+
+        List<Product> emptyRemoved = basket.removeProductsByName("Ананас");
+
+        if (emptyRemoved.isEmpty()) {
+            System.out.println("Список пуст");
+        } else {
+            System.out.println("Удаленные продукты: " + emptyRemoved);
         }
 
-        try {
-            Product blankName = new DiscountedProduct("   ", 500, 10);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        try {
-            Product zeroPrice = new SimpleProduct("Молоко", 0);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        try {
-            Product negativePrice = new SimpleProduct("Хлеб", -45);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        try {
-            Product negativeBasePrice = new DiscountedProduct("Сыр", -540, 20);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        try {
-            Product invalidDiscountLow = new DiscountedProduct("Кофе", 699, -10);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        try {
-            Product invalidDiscountHigh = new DiscountedProduct("Кофе", 699, 150);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        System.out.println();
-        System.out.println("Демонстрация поиска наиболее подходящего объекта:");
-
-        try {
-            Searchable bestMatch = searchEngine.findBestMatch("Молоко");
-            System.out.println("Найден наиболее подходящий объект: " + bestMatch.getStringRepresentation());
-        } catch (BestResultNotFound e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
-
-        try {
-            Searchable bestMatch = searchEngine.findBestMatch("Пельмени");
-            System.out.println("Найден наиболее подходящий объект: " + bestMatch.getStringRepresentation());
-        } catch (BestResultNotFound e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
+        basket.printBasket();
     }
 }
