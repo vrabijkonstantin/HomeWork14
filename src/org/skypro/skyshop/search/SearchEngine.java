@@ -30,4 +30,31 @@ public class SearchEngine {
         }
         return results;
     }
+
+    public Searchable findBestMatch(String search) throws BestResultNotFound {
+        Searchable best = null;
+        int bestScore = 0;
+        for (Searchable searchable : searchables) {
+            if (searchable == null) {
+                continue;
+            }
+            String term = searchable.getSearchTerm();
+            int score = 0;
+            int index = 0;
+            int substringIndex = term.indexOf(search, index);
+            while (substringIndex != -1) {
+                score++;
+                index = substringIndex + search.length();
+                substringIndex = term.indexOf(search, index);
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                best = searchable;
+            }
+        }
+        if (best == null) {
+            throw new BestResultNotFound("Для поискового запроса \"" + search + "\" не нашлось подходящего объекта");
+        }
+        return best;
+    }
 }
