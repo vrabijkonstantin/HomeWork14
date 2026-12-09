@@ -6,6 +6,7 @@ import org.skypro.skyshop.product.DiscountedProduct;
 import org.skypro.skyshop.product.FixPriceProduct;
 import org.skypro.skyshop.product.Product;
 import org.skypro.skyshop.product.SimpleProduct;
+import org.skypro.skyshop.search.BestResultNotFound;
 import org.skypro.skyshop.search.SearchEngine;
 import org.skypro.skyshop.search.Searchable;
 
@@ -78,5 +79,67 @@ public class App {
         System.out.println("Поиск по слову 'Пельмени' (нет совпадений):");
         Searchable[] noResults = searchEngine.search("Пельмени");
         System.out.println(Arrays.toString(noResults));
+        System.out.println();
+
+        System.out.println("Демонстрация проверок данных:");
+
+        try {
+            Product invalidName = new SimpleProduct("", 100);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        try {
+            Product blankName = new DiscountedProduct("   ", 500, 10);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        try {
+            Product zeroPrice = new SimpleProduct("Молоко", 0);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        try {
+            Product negativePrice = new SimpleProduct("Хлеб", -45);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        try {
+            Product negativeBasePrice = new DiscountedProduct("Сыр", -540, 20);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        try {
+            Product invalidDiscountLow = new DiscountedProduct("Кофе", 699, -10);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        try {
+            Product invalidDiscountHigh = new DiscountedProduct("Кофе", 699, 150);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        System.out.println();
+        System.out.println("Демонстрация поиска наиболее подходящего объекта:");
+
+        try {
+            Searchable bestMatch = searchEngine.findBestMatch("Молоко");
+            System.out.println("Найден наиболее подходящий объект: " + bestMatch.getStringRepresentation());
+        } catch (BestResultNotFound e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
+
+        try {
+            Searchable bestMatch = searchEngine.findBestMatch("Пельмени");
+            System.out.println("Найден наиболее подходящий объект: " + bestMatch.getStringRepresentation());
+        } catch (BestResultNotFound e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
     }
 }
