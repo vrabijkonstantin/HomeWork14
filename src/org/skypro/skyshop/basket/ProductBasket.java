@@ -2,36 +2,47 @@ package org.skypro.skyshop.basket;
 
 import org.skypro.skyshop.product.Product;
 
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
+
 public class ProductBasket {
-    private final Product[] products = new Product[5];
-    private int size = 0;
+    private final List<Product> products = new LinkedList<>();
 
     public void addProduct(Product product) {
-        if (size == products.length) {
-            System.out.println("Невозможно добавить продукт");
-            return;
+        products.add(product);
+    }
+
+    public List<Product> removeProductsByName(String name) {
+        List<Product> removed = new LinkedList<>();
+        Iterator<Product> iterator = products.iterator();
+        while (iterator.hasNext()) {
+            Product product = iterator.next();
+            if (product.getName().equals(name)) {
+                removed.add(product);
+                iterator.remove();
+            }
         }
-        products[size] = product;
-        size++;
+        return removed;
     }
 
     public int getTotalPrice() {
         int total = 0;
-        for (int i = 0; i < size; i++) {
-            total += products[i].getPrice();
+        for (Product product : products) {
+            total += product.getPrice();
         }
         return total;
     }
 
     public void printBasket() {
-        if (size == 0) {
+        if (products.isEmpty()) {
             System.out.println("В корзине пусто");
             return;
         }
         int specialCount = 0;
-        for (int i = 0; i < size; i++) {
-            System.out.println(products[i]);
-            if (products[i].isSpecial()) {
+        for (Product product : products) {
+            System.out.println(product);
+            if (product.isSpecial()) {
                 specialCount++;
             }
         }
@@ -40,8 +51,8 @@ public class ProductBasket {
     }
 
     public boolean containsProduct(String name) {
-        for (int i = 0; i < size; i++) {
-            if (products[i].getName().equals(name)) {
+        for (Product product : products) {
+            if (product.getName().equals(name)) {
                 return true;
             }
         }
@@ -49,9 +60,6 @@ public class ProductBasket {
     }
 
     public void clearBasket() {
-        for (int i = 0; i < products.length; i++) {
-            products[i] = null;
-        }
-        size = 0;
+        products.clear();
     }
 }
