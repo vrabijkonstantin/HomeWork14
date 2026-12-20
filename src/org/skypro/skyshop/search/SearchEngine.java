@@ -1,60 +1,58 @@
 package org.skypro.skyshop.search;
 
+import java.util.Map;
+import java.util.TreeMap;
+
 public class SearchEngine {
     private final Searchable[] searchables;
-    private int count = 0;
+    private int size;
 
     public SearchEngine(int capacity) {
-        this.searchables = new Searchable[capacity];
+        searchables = new Searchable[capacity];
     }
 
     public void add(Searchable searchable) {
-        if (count == searchables.length) {
-            return;
+        if (size >= searchables.length) {
+            throw new IllegalStateException("Поисковый движок заполнен, невозможно добавить объект: " + searchable);
         }
-        searchables[count] = searchable;
-        count++;
+        searchables[size++] = searchable;
     }
 
-    public Searchable[] search(String query) {
-        Searchable[] results = new Searchable[5];
-        int resultCount = 0;
-        for (Searchable searchable : searchables) {
-            if (searchable != null && searchable.getSearchTerm().contains(query)) {
-                results[resultCount] = searchable;
-                resultCount++;
-                if (resultCount == results.length) {
-                    break;
-                }
+    public Map<String, Searchable> search(String query) {
+        Map<String, Searchable> results = new TreeMap<>();
+        for (int i = 0; i < size; i++) {
+            Searchable searchable = searchables[i];
+            if (searchable.getSearchTerm().contains(query)) {
+                results.put(searchable.getName(), searchable);
             }
         }
         return results;
     }
 
-    public Searchable findBestMatch(String search) throws BestResultNotFound {
-        Searchable best = null;
-        int bestScore = 0;
-        for (Searchable searchable : searchables) {
-            if (searchable == null) {
-                continue;
-            }
-            String term = searchable.getSearchTerm();
-            int score = 0;
-            int index = 0;
-            int substringIndex = term.indexOf(search, index);
-            while (substringIndex != -1) {
-                score++;
-                index = substringIndex + search.length();
-                substringIndex = term.indexOf(search, index);
-            }
-            if (score > bestScore) {
-                bestScore = score;
-                best = searchable;
+    public Searchable findBestMatch(String query) throws BestResultNotFound {
+        Searchable bestMatch = null;
+        int maxCount = 0;
+        for (int i = 0; i < size; i++) {
+            Searchable searchable = searchables[i];
+            int count = countOccurrences(searchable.getSearchTerm(), query);
+            if (count > maxCount) {
+                bestMatch = searchable;
+                maxCount = count;
             }
         }
-        if (best == null) {
-            throw new BestResultNotFound("Для поискового запроса \"" + search + "\" не нашлось подходящего объекта");
+        if (bestMatch == null) {
+            throw new BestResultNotFound("Не найдено подходящего объекта для запроса \"" + query + "\"");
         }
-        return best;
+        return bestMatch;
+    }
+
+    private int countOccurrences(String text, String query) {
+        int count = 0;
+        int index = 0;
+        while ((index = text.indexOf(query, index)) != -1) {
+            count++;
+            index += query.length();
+        }
+        return count;
     }
 }

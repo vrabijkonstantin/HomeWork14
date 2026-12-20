@@ -10,7 +10,7 @@ import org.skypro.skyshop.search.BestResultNotFound;
 import org.skypro.skyshop.search.SearchEngine;
 import org.skypro.skyshop.search.Searchable;
 
-import java.util.Arrays;
+import java.util.Map;
 
 public class App {
     public static void main(String[] args) {
@@ -62,23 +62,31 @@ public class App {
         searchEngine.add(cheeseArticle);
 
         System.out.println("Поиск по слову 'Молоко':");
-        Searchable[] results = searchEngine.search("Молоко");
-        System.out.println(Arrays.toString(results));
+        Map<String, Searchable> results = searchEngine.search("Молоко");
+        for (Searchable searchable : results.values()) {
+            System.out.println(searchable);
+        }
         System.out.println();
 
         System.out.println("Поиск по слову 'чай':");
-        Searchable[] teaResults = searchEngine.search("чай");
-        System.out.println(Arrays.toString(teaResults));
+        Map<String, Searchable> teaResults = searchEngine.search("чай");
+        for (Searchable searchable : teaResults.values()) {
+            System.out.println(searchable);
+        }
         System.out.println();
 
         System.out.println("Поиск по слову 'Сыр':");
-        Searchable[] cheeseResults = searchEngine.search("Сыр");
-        System.out.println(Arrays.toString(cheeseResults));
+        Map<String, Searchable> cheeseResults = searchEngine.search("Сыр");
+        for (Searchable searchable : cheeseResults.values()) {
+            System.out.println(searchable);
+        }
         System.out.println();
 
         System.out.println("Поиск по слову 'Пельмени' (нет совпадений):");
-        Searchable[] noResults = searchEngine.search("Пельмени");
-        System.out.println(Arrays.toString(noResults));
+        Map<String, Searchable> noResults = searchEngine.search("Пельмени");
+        for (Searchable searchable : noResults.values()) {
+            System.out.println(searchable);
+        }
         System.out.println();
 
         System.out.println("Демонстрация проверок данных:");
