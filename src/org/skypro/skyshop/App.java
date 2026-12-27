@@ -10,7 +10,7 @@ import org.skypro.skyshop.search.BestResultNotFound;
 import org.skypro.skyshop.search.SearchEngine;
 import org.skypro.skyshop.search.Searchable;
 
-import java.util.Arrays;
+import java.util.Set;
 
 public class App {
     public static void main(String[] args) {
@@ -45,7 +45,7 @@ public class App {
         System.out.println("Есть ли в корзине 'Молоко'? - " + basket.containsProduct("Молоко"));
         System.out.println();
 
-        SearchEngine searchEngine = new SearchEngine(10);
+        SearchEngine searchEngine = new SearchEngine();
         searchEngine.add(apple);
         searchEngine.add(bread);
         searchEngine.add(milk);
@@ -62,23 +62,31 @@ public class App {
         searchEngine.add(cheeseArticle);
 
         System.out.println("Поиск по слову 'Молоко':");
-        Searchable[] results = searchEngine.search("Молоко");
-        System.out.println(Arrays.toString(results));
+        Set<Searchable> results = searchEngine.search("Молоко");
+        for (Searchable searchable : results) {
+            System.out.println(searchable.getStringRepresentation());
+        }
         System.out.println();
 
         System.out.println("Поиск по слову 'чай':");
-        Searchable[] teaResults = searchEngine.search("чай");
-        System.out.println(Arrays.toString(teaResults));
+        Set<Searchable> teaResults = searchEngine.search("чай");
+        for (Searchable searchable : teaResults) {
+            System.out.println(searchable.getStringRepresentation());
+        }
         System.out.println();
 
         System.out.println("Поиск по слову 'Сыр':");
-        Searchable[] cheeseResults = searchEngine.search("Сыр");
-        System.out.println(Arrays.toString(cheeseResults));
+        Set<Searchable> cheeseResults = searchEngine.search("Сыр");
+        for (Searchable searchable : cheeseResults) {
+            System.out.println(searchable.getStringRepresentation());
+        }
         System.out.println();
 
         System.out.println("Поиск по слову 'Пельмени' (нет совпадений):");
-        Searchable[] noResults = searchEngine.search("Пельмени");
-        System.out.println(Arrays.toString(noResults));
+        Set<Searchable> noResults = searchEngine.search("Пельмени");
+        for (Searchable searchable : noResults) {
+            System.out.println(searchable.getStringRepresentation());
+        }
         System.out.println();
 
         System.out.println("Демонстрация проверок данных:");
