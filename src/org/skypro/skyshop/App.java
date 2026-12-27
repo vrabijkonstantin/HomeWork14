@@ -10,6 +10,7 @@ import org.skypro.skyshop.search.SearchEngine;
 import org.skypro.skyshop.search.Searchable;
 
 import java.util.List;
+import java.util.Map;
 
 public class App {
     public static void main(String[] args) {
@@ -44,7 +45,7 @@ public class App {
         System.out.println("Есть ли в корзине 'Молоко'? - " + basket.containsProduct("Молоко"));
         System.out.println();
 
-        SearchEngine searchEngine = new SearchEngine();
+        SearchEngine searchEngine = new SearchEngine(10);
         searchEngine.add(apple);
         searchEngine.add(bread);
         searchEngine.add(milk);
@@ -61,30 +62,51 @@ public class App {
         searchEngine.add(cheeseArticle);
 
         System.out.println("Поиск по слову 'Молоко':");
-        List<Searchable> results = searchEngine.search("Молоко");
-        for (Searchable searchable : results) {
+        Map<String, Searchable> results = searchEngine.search("Молоко");
+        for (Searchable searchable : results.values()) {
             System.out.println(searchable);
         }
         System.out.println();
 
         System.out.println("Поиск по слову 'чай':");
-        List<Searchable> teaResults = searchEngine.search("чай");
-        for (Searchable searchable : teaResults) {
+        Map<String, Searchable> teaResults = searchEngine.search("чай");
+        for (Searchable searchable : teaResults.values()) {
             System.out.println(searchable);
         }
         System.out.println();
 
         System.out.println("Поиск по слову 'Сыр':");
-        List<Searchable> cheeseResults = searchEngine.search("Сыр");
-        for (Searchable searchable : cheeseResults) {
+        Map<String, Searchable> cheeseResults = searchEngine.search("Сыр");
+        for (Searchable searchable : cheeseResults.values()) {
             System.out.println(searchable);
         }
         System.out.println();
 
         System.out.println("Поиск по слову 'Пельмени' (нет совпадений):");
-        List<Searchable> noResults = searchEngine.search("Пельмени");
-        for (Searchable searchable : noResults) {
+        Map<String, Searchable> noResults = searchEngine.search("Пельмени");
+        for (Searchable searchable : noResults.values()) {
             System.out.println(searchable);
+        }
+        System.out.println();
+
+        System.out.println("Демонстрация проверок данных:");
+
+        try {
+            Product invalidName = new SimpleProduct("", 100);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        try {
+            Product blankName = new DiscountedProduct("   ", 500, 10);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        try {
+            Product zeroPrice = new SimpleProduct("Молоко", 0);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
         }
         System.out.println();
 
