@@ -1,29 +1,27 @@
 package org.skypro.skyshop.search;
 
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.TreeSet;
 
 public class SearchEngine {
-    private final Searchable[] searchables;
-    private int size;
-
-    public SearchEngine(int capacity) {
-        searchables = new Searchable[capacity];
-    }
+    private final Set<Searchable> searchables = new HashSet<>();
 
     public void add(Searchable searchable) {
-        if (size >= searchables.length) {
-            throw new IllegalStateException("Поисковый движок заполнен, невозможно добавить объект: " + searchable);
-        }
-        searchables[size++] = searchable;
+        searchables.add(searchable);
     }
 
-    public Map<String, Searchable> search(String query) {
-        Map<String, Searchable> results = new TreeMap<>();
-        for (int i = 0; i < size; i++) {
-            Searchable searchable = searchables[i];
+    public Set<Searchable> search(String query) {
+        Set<Searchable> results = new TreeSet<>((s1, s2) -> {
+            int cmp = Integer.compare(s2.getName().length(), s1.getName().length());
+            if (cmp == 0) {
+                return s1.getName().compareTo(s2.getName());
+            }
+            return cmp;
+        });
+        for (Searchable searchable : searchables) {
             if (searchable.getSearchTerm().contains(query)) {
-                results.put(searchable.getName(), searchable);
+                results.add(searchable);
             }
         }
         return results;
@@ -32,8 +30,7 @@ public class SearchEngine {
     public Searchable findBestMatch(String query) throws BestResultNotFound {
         Searchable bestMatch = null;
         int maxCount = 0;
-        for (int i = 0; i < size; i++) {
-            Searchable searchable = searchables[i];
+        for (Searchable searchable : searchables) {
             int count = countOccurrences(searchable.getSearchTerm(), query);
             if (count > maxCount) {
                 bestMatch = searchable;

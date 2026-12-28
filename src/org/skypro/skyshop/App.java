@@ -10,7 +10,7 @@ import org.skypro.skyshop.search.SearchEngine;
 import org.skypro.skyshop.search.Searchable;
 
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 
 public class App {
     public static void main(String[] args) {
@@ -45,7 +45,7 @@ public class App {
         System.out.println("Есть ли в корзине 'Молоко'? - " + basket.containsProduct("Молоко"));
         System.out.println();
 
-        SearchEngine searchEngine = new SearchEngine(10);
+        SearchEngine searchEngine = new SearchEngine();
         searchEngine.add(apple);
         searchEngine.add(bread);
         searchEngine.add(milk);
@@ -62,30 +62,30 @@ public class App {
         searchEngine.add(cheeseArticle);
 
         System.out.println("Поиск по слову 'Молоко':");
-        Map<String, Searchable> results = searchEngine.search("Молоко");
-        for (Searchable searchable : results.values()) {
-            System.out.println(searchable);
+        Set<Searchable> results = searchEngine.search("Молоко");
+        for (Searchable searchable : results) {
+            System.out.println(searchable.getStringRepresentation());
         }
         System.out.println();
 
         System.out.println("Поиск по слову 'чай':");
-        Map<String, Searchable> teaResults = searchEngine.search("чай");
-        for (Searchable searchable : teaResults.values()) {
-            System.out.println(searchable);
+        Set<Searchable> teaResults = searchEngine.search("чай");
+        for (Searchable searchable : teaResults) {
+            System.out.println(searchable.getStringRepresentation());
         }
         System.out.println();
 
         System.out.println("Поиск по слову 'Сыр':");
-        Map<String, Searchable> cheeseResults = searchEngine.search("Сыр");
-        for (Searchable searchable : cheeseResults.values()) {
-            System.out.println(searchable);
+        Set<Searchable> cheeseResults = searchEngine.search("Сыр");
+        for (Searchable searchable : cheeseResults) {
+            System.out.println(searchable.getStringRepresentation());
         }
         System.out.println();
 
         System.out.println("Поиск по слову 'Пельмени' (нет совпадений):");
-        Map<String, Searchable> noResults = searchEngine.search("Пельмени");
-        for (Searchable searchable : noResults.values()) {
-            System.out.println(searchable);
+        Set<Searchable> noResults = searchEngine.search("Пельмени");
+        for (Searchable searchable : noResults) {
+            System.out.println(searchable.getStringRepresentation());
         }
         System.out.println();
 
