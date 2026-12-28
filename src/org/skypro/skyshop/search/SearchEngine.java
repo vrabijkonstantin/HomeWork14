@@ -1,60 +1,52 @@
 package org.skypro.skyshop.search;
 
-public class SearchEngine {
-    private final Searchable[] searchables;
-    private int count = 0;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
-    public SearchEngine(int capacity) {
-        this.searchables = new Searchable[capacity];
-    }
+public class SearchEngine {
+    private final Set<Searchable> searchables = new HashSet<>();
 
     public void add(Searchable searchable) {
-        if (count == searchables.length) {
-            return;
-        }
-        searchables[count] = searchable;
-        count++;
+        searchables.add(searchable);
     }
 
-    public Searchable[] search(String query) {
-        Searchable[] results = new Searchable[5];
-        int resultCount = 0;
-        for (Searchable searchable : searchables) {
-            if (searchable != null && searchable.getSearchTerm().contains(query)) {
-                results[resultCount] = searchable;
-                resultCount++;
-                if (resultCount == results.length) {
-                    break;
-                }
-            }
-        }
-        return results;
+    public Set<Searchable> search(String query) {
+        return searchables.stream()
+                .filter(searchable -> searchable.getSearchTerm().contains(query))
+                .collect(Collectors.toCollection(() -> new TreeSet<>((s1, s2) -> {
+                    int cmp = Integer.compare(s2.getName().length(), s1.getName().length());
+                    if (cmp == 0) {
+                        return s1.getName().compareTo(s2.getName());
+                    }
+                    return cmp;
+                })));
     }
 
-    public Searchable findBestMatch(String search) throws BestResultNotFound {
-        Searchable best = null;
-        int bestScore = 0;
+    public Searchable findBestMatch(String query) throws BestResultNotFound {
+        Searchable bestMatch = null;
+        int maxCount = 0;
         for (Searchable searchable : searchables) {
-            if (searchable == null) {
-                continue;
-            }
-            String term = searchable.getSearchTerm();
-            int score = 0;
-            int index = 0;
-            int substringIndex = term.indexOf(search, index);
-            while (substringIndex != -1) {
-                score++;
-                index = substringIndex + search.length();
-                substringIndex = term.indexOf(search, index);
-            }
-            if (score > bestScore) {
-                bestScore = score;
-                best = searchable;
+            int count = countOccurrences(searchable.getSearchTerm(), query);
+            if (count > maxCount) {
+                bestMatch = searchable;
+                maxCount = count;
             }
         }
-        if (best == null) {
-            throw new BestResultNotFound("Для поискового запроса \"" + search + "\" не нашлось подходящего объекта");
+        if (bestMatch == null) {
+            throw new BestResultNotFound("Не найдено подходящего объекта для запроса \"" + query + "\"");
         }
-        return best;
+        return bestMatch;
+    }
+
+    private int countOccurrences(String text, String query) {
+        int count = 0;
+        int index = 0;
+        while ((index = text.indexOf(query, index)) != -1) {
+            count++;
+            index += query.length();
+        }
+        return count;
     }
 }
