@@ -6,10 +6,10 @@ import org.skypro.skyshop.product.DiscountedProduct;
 import org.skypro.skyshop.product.FixPriceProduct;
 import org.skypro.skyshop.product.Product;
 import org.skypro.skyshop.product.SimpleProduct;
-import org.skypro.skyshop.search.BestResultNotFound;
 import org.skypro.skyshop.search.SearchEngine;
 import org.skypro.skyshop.search.Searchable;
 
+import java.util.List;
 import java.util.Set;
 
 public class App {
@@ -108,46 +108,27 @@ public class App {
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
         }
-
-        try {
-            Product negativePrice = new SimpleProduct("Хлеб", -45);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        try {
-            Product negativeBasePrice = new DiscountedProduct("Сыр", -540, 20);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        try {
-            Product invalidDiscountLow = new DiscountedProduct("Кофе", 699, -10);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        try {
-            Product invalidDiscountHigh = new DiscountedProduct("Кофе", 699, 150);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
         System.out.println();
-        System.out.println("Демонстрация поиска наиболее подходящего объекта:");
 
-        try {
-            Searchable bestMatch = searchEngine.findBestMatch("Молоко");
-            System.out.println("Найден наиболее подходящий объект: " + bestMatch.getStringRepresentation());
-        } catch (BestResultNotFound e) {
-            System.out.println("Ошибка: " + e.getMessage());
+        System.out.println("Демонстрация удаления продуктов из корзины:");
+
+        basket.addProduct(apple);
+        basket.addProduct(milk);
+        basket.addProduct(milk);
+        List<Product> removedProducts = basket.removeProductsByName("Молоко");
+
+        System.out.println("Удаленные продукты: " + removedProducts);
+
+        basket.printBasket();
+
+        List<Product> emptyRemoved = basket.removeProductsByName("Ананас");
+
+        if (emptyRemoved.isEmpty()) {
+            System.out.println("Список пуст");
+        } else {
+            System.out.println("Удаленные продукты: " + emptyRemoved);
         }
 
-        try {
-            Searchable bestMatch = searchEngine.findBestMatch("Пельмени");
-            System.out.println("Найден наиболее подходящий объект: " + bestMatch.getStringRepresentation());
-        } catch (BestResultNotFound e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
+        basket.printBasket();
     }
 }
